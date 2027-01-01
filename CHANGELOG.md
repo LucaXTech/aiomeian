@@ -9,7 +9,7 @@ progetto adotta il [versionamento semantico](https://semver.org/lang/it/).
 
 Ancora niente da elencare qui.
 
-## [0.2.0] — incremento non ancora rilasciato
+## [0.2.0] — 2027-01-01
 
 ### Aggiunto
 
@@ -80,5 +80,7 @@ inserimento parziale e disinserimento, e resilienza a silenzi e blackout di rete
 - `aiomeian` non è ancora su PyPI: il manifest dell'integrazione dichiara
   `aiomeian==0.1.0`, ma per ora l'integrazione usa la copia vendored.
 
-[Non rilasciato]: https://github.com/LucaXTech/aiomeian/compare/v0.1.0...HEAD
+[Non rilasciato]: https://github.com/LucaXTech/aiomeian/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/LucaXTech/aiomeian/releases/tag/v0.2.0
 [0.1.0]: https://github.com/LucaXTech/aiomeian/releases/tag/v0.1.0
+
