@@ -1,0 +1,38 @@
+# Home Assistant su Raspberry Pi 3B, come stack SEPARATO che convive con quelli
+# gia' presenti (telecamere, monitor del router). Ha un suo nome di progetto e
+# una sua cartella: `docker compose up -d` qui non tocca gli altri container.
+#
+# network_mode: host serve perche' HA deve (a) raggiungere la centrale sulla LAN
+# (IP da `python -m aiomeian discover`, porta 18034), (b) farsi trovare dall'app
+# iPhone via mDNS. Con host la
+# UI sta sulla porta 8123 dell'IP del Pi: verifica che sia libera prima di partire
+# (`sudo ss -tlnp | grep 8123`).
+#
+# Il Pi 3B ha 1 GB condiviso con gli altri container: e' un proof of concept, sara'
+# lento al primo avvio (qualche minuto). Vedi il README per swap/zram consigliati.
+
+name: homeassistant
+
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable   # immagine multi-arch: ok su Pi
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - TZ=Europe/Rome
+    volumes:
+      - ./config:/config                 # qui dentro va custom_components/meian
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro           # facoltativo: Bluetooth/host info, innocuo
+    # Tetto di memoria: protegge telecamere e router-monitor da un picco di HA.
+    # Se HA venisse ucciso all'avvio (OOM), alza questo valore o aggiungi swap
+    # (vedi README) invece di toglierlo del tutto.
+    mem_limit: 768m
+    mem_reservation: 256m
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8123/manifest.json"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s   # il primo avvio sul Pi 3B e' lento: non fallire subito

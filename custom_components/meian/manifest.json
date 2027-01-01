@@ -1,0 +1,14 @@
+{
+  "domain": "meian",
+  "name": "Meian / iAlarm",
+  "codeowners": [
+    "@LucaXTech"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/LucaXTech/aiomeian",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/LucaXTech/aiomeian/issues",
+  "requirements": [],
+  "version": "0.2.0"
+}

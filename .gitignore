@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+# dump di diagnostica: contengono la mappa dell'impianto, non vanno su git
+dump/
+*.dump.json
+# ricognizione di rete: porte, servizi e matrice comandi della centrale di casa
+recon_out/

@@ -1,0 +1,57 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+  # una volta a settimana: hassfest/HACS cambiano le regole nel tempo, e un
+  # controllo periodico avvisa prima che lo faccia un utente
+  schedule:
+    - cron: "30 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    name: hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    # Verifica i metadati HACS per l'integrazione legacy.
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hacs/action@main
+        with:
+          category: integration
+
+  integration-tests:
+    name: integrazione HA ${{ matrix.ha }} (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # versione di riferimento
+          - ha: "2026.9.4"
+            python: "3.14"
+            requirements: requirements/ha-test.txt
+          # minima dichiarata in hacs.json, usata nella prova sulla centrale vera
+          - ha: "2026.2.3"
+            python: "3.13"
+            requirements: requirements/ha-test-min.txt
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      # aiomeian (per l'emulatore) + harness di HA a versione fissata.
+      # L'integrazione usa la sua copia vendorizzata, tenuta identica da test_vendored.
+      - run: pip install -e . -r ${{ matrix.requirements }}
+      - run: python -c "import homeassistant.const as c; assert c.__version__ == '${{ matrix.ha }}', c.__version__"
+      - run: python -m compileall -q custom_components
+      - run: pytest tests/ha -q

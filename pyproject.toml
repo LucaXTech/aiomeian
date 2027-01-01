@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aiomeian"
+version = "0.2.0"
+description = "Libreria asincrona per le centrali di allarme Meian / iAlarm / Antifurto365"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Luca Serioli" }]
+keywords = ["meian", "ialarm", "antifurto365", "alarm", "home-assistant"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Home Automation",
+]
+dependencies = []   # solo libreria standard: si installa ovunque, anche su un NAS
+
+[project.optional-dependencies]
+# ruff e' fissato a una versione esatta: ogni release puo' aggiungere regole di
+# lint o cambiare la formattazione e far tornare rossa la CI da sola, senza che
+# noi abbiamo toccato niente. Si aggiorna a mano, di proposito, guardando il
+# changelog di ruff. 0.16.8 e' l'ultima stabile al 25 set 2026.
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff==0.16.8"]
+
+[project.scripts]
+aiomeian = "aiomeian.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/LucaXTech/aiomeian"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# py.typed segnala che il package e' tipizzato (PEP 561): va spedito nel wheel.
+aiomeian = ["py.typed"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+# "." serve ai test dell'integrazione (tests/ha): importano `custom_components`
+# dalla radice del repo. src e tests restano per la libreria e l'emulatore.
+pythonpath = [".", "src", "tests"]
+
+[tool.ruff]
+# Il sottoprogetto MK7 include codice vendorizzato con test/compilazione separati.
+extend-exclude = ["integrations/ialarm-mk"]
+line-length = 95
+target-version = "py311"
+# Stesse radici di pytest: `emulator` (in tests/) e' codice nostro, non una dipendenza.
+src = [".", "src", "tests", "tests/ha"]
+
+[tool.ruff.per-file-target-version]
+# L'integrazione gira solo dentro Home Assistant, che richiede Python 3.13:
+# li' si scrive come scrive Home Assistant. La libreria resta compatibile con 3.11.
+"custom_components/**/*.py" = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+

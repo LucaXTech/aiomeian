@@ -1,0 +1,149 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Meian / iAlarm panel",
+        "description": "Address of the panel on the local network. The integration starts in read-only mode. Username and password are only needed by some firmware: leave them empty if unsure.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "username": "Username (optional)",
+          "password": "Password (optional)"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the panel (TCP 18034). Run `python -m aiomeian discover` to find it."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The panel does not answer. Check the address and that Home Assistant is on the panel's network."
+    },
+    "abort": {
+      "already_configured": "This panel is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Meian control",
+        "description": "With no operation selected the integration is read-only: it shows the panel state and never sends a command. The panel itself has no authentication; selecting an operation lets Home Assistant send it.",
+        "data": {
+          "control_operations": "Allowed operations",
+          "disarm_pin": "Disarm PIN"
+        },
+        "data_description": {
+          "control_operations": "Leave empty for read-only (recommended).",
+          "disarm_pin": "Required when disarm is allowed (digits only, at least 4). Leave empty to keep the current PIN. It is a Home Assistant check, not a panel code."
+        }
+      }
+    },
+    "error": {
+      "pin_invalid": "The PIN must contain digits only, at least 4.",
+      "pin_required": "Disarm can only be allowed with a PIN."
+    }
+  },
+  "selector": {
+    "control_operations": {
+      "options": {
+        "arm_away": "Arm away",
+        "arm_home": "Arm home (partial)",
+        "disarm": "Disarm (PIN required)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_successful_read": {
+        "name": "Last successful read"
+      }
+    },
+    "event": {
+      "events": {
+        "name": "Events",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ac_power_lost": "Mains power lost",
+              "ac_power_restored": "Mains power restored",
+              "alarm_24h": "24-hour zone alarm",
+              "alarm_24h_restored": "24-hour zone alarm restored",
+              "arm_away": "Armed away by user",
+              "arm_failed": "Arming failed",
+              "arm_home": "Armed home (partial)",
+              "burglary_alarm": "Burglary alarm",
+              "burglary_alarm_restored": "Burglary alarm restored",
+              "communication_restored": "Communication restored",
+              "communication_trouble": "Communication trouble",
+              "disarm": "Disarmed by user",
+              "disarm_partial": "Disarmed (partial)",
+              "duress_alarm": "Duress",
+              "entry_exit_alarm": "Entry/exit alarm",
+              "entry_exit_alarm_restored": "Entry/exit alarm restored",
+              "fire_alarm": "Fire",
+              "fire_alarm_restored": "Fire restored",
+              "interior_alarm": "Interior alarm",
+              "interior_alarm_restored": "Interior alarm restored",
+              "medical_alarm": "Medical emergency",
+              "panel_battery_low": "Panel battery low",
+              "panel_battery_restored": "Panel battery recharged",
+              "panic_alarm": "Panic",
+              "perimeter_alarm": "Perimeter alarm",
+              "perimeter_alarm_restored": "Perimeter alarm restored",
+              "periodic_test": "Periodic test",
+              "sensor_battery_low": "Sensor battery low",
+              "sensor_battery_restored": "Sensor battery replaced",
+              "sensor_supervision_lost": "Wireless sensor not responding",
+              "sensor_supervision_restored": "Wireless sensor responding again",
+              "tamper": "Tamper",
+              "tamper_restored": "Tamper restored",
+              "unknown": "Unknown event",
+              "zone_bypass_removed": "Zone bypass removed",
+              "zone_bypassed": "Zone bypassed"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "zone_battery": {
+        "name": "{zone} battery"
+      }
+    }
+  },
+  "exceptions": {
+    "read_only": {
+      "message": "The Meian integration does not allow \"{operation}\": the panel is in read-only mode. Nothing was sent."
+    },
+    "invalid_pin": {
+      "message": "Wrong or missing disarm PIN. Nothing was sent to the panel."
+    },
+    "outcome_unknown": {
+      "message": "\"{operation}\" was sent but the panel did not confirm it. It may or may not have taken effect: it will not be retried. Check the panel state before trying again."
+    },
+    "command_rejected": {
+      "message": "The panel rejected \"{operation}\". The panel state did not change."
+    },
+    "command_not_sent": {
+      "message": "\"{operation}\" could not be sent: the panel is not reachable."
+    },
+    "cannot_connect": {
+      "message": "Panel not reachable: {error}"
+    },
+    "update_failed": {
+      "message": "Panel state read failed: {error}"
+    },
+    "unexpected_device": {
+      "message": "The configured address now answers with a different panel."
+    }
+  },
+  "issues": {
+    "outcome_unknown": {
+      "title": "Meian: alarm command outcome unknown",
+      "description": "The command \"{operation}\" was sent to the panel but no confirmation arrived. It was not retried. The panel state is shown as unknown until a new read confirms it. Check the panel (app or keypad)."
+    },
+    "control_disabled_by_upgrade": {
+      "title": "Meian: control disabled by the upgrade",
+      "description": "From this version the Meian integration starts read-only. Arming and disarming from Home Assistant were turned off and any saved disarm PIN was removed. To enable control again, open the integration options, select the allowed operations and set a disarm PIN."
+    }
+  }
+}

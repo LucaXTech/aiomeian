@@ -1,0 +1,47 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    name: libreria (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11-3.13: supportate dalla libreria; 3.14: quella di Home Assistant 2026.9
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      # libreria + emulatore + politica di accesso + privacy + traduzioni + copia
+      # vendorizzata; tests/ha si salta da solo se homeassistant non c'e'
+      - run: pytest -q
+      # solo la libreria: l'integrazione e' Python >= 3.13 (come Home Assistant)
+      # e si compila nei job di integrazione
+      - run: python -m compileall -q src scripts
+
+  hygiene:
+    name: copia vendorizzata, privacy, pacchetto
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python scripts/sync_vendored.py --check
+      - run: python scripts/privacy_scan.py
+      - name: wheel e sdist si costruiscono
+        run: |
+          pip install build==1.3.0
+          python -m build --outdir dist .
+          ls -l dist

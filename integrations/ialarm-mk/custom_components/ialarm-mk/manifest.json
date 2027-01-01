@@ -1,0 +1,19 @@
+{
+  "domain": "ialarm-mk",
+  "name": "iAlarm-MK Integration",
+  "documentation": "https://github.com/LucaXTech/aiomeian/tree/main/integrations/ialarm-mk",
+  "codeowners": [
+    "@LucaXTech"
+  ],
+  "requirements": [
+    "lxml",
+    "xmltodict"
+  ],
+  "config_flow": true,
+  "iot_class": "cloud_push",
+  "loggers": [
+    "ialarm-mk"
+  ],
+  "version": "1.0.4",
+  "issue_tracker": "https://github.com/LucaXTech/aiomeian/issues"
+}

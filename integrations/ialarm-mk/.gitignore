@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+*.zip
+.env
+secrets.yaml
+.storage/
+*.eth
+*.pcap*
+*.apk

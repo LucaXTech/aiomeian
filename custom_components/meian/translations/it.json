@@ -1,0 +1,149 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Centrale Meian / iAlarm",
+        "description": "Indirizzo della centrale sulla rete locale. L'integrazione parte in sola lettura. Utente e password servono solo su alcuni firmware: se non sai se ti servono, lasciali vuoti.",
+        "data": {
+          "host": "Indirizzo",
+          "port": "Porta",
+          "username": "Utente (opzionale)",
+          "password": "Password (opzionale)"
+        },
+        "data_description": {
+          "host": "IP o nome della centrale (TCP 18034). Si trova con `python -m aiomeian discover`."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Non risponde. Controlla l'indirizzo e che Home Assistant sia sulla stessa rete della centrale."
+    },
+    "abort": {
+      "already_configured": "Questa centrale è già configurata."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Controllo Meian",
+        "description": "Senza operazioni selezionate l'integrazione è di sola lettura: mostra lo stato e non manda mai comandi. La centrale non ha autenticazione: selezionare un'operazione permette a Home Assistant di mandarla.",
+        "data": {
+          "control_operations": "Operazioni ammesse",
+          "disarm_pin": "PIN per disinserire"
+        },
+        "data_description": {
+          "control_operations": "Vuoto = sola lettura (consigliato).",
+          "disarm_pin": "Obbligatorio se il disinserimento è ammesso (solo cifre, almeno 4). Vuoto = tieni il PIN attuale. È un controllo di Home Assistant, non un codice della centrale."
+        }
+      }
+    },
+    "error": {
+      "pin_invalid": "Il PIN deve contenere solo cifre, almeno 4.",
+      "pin_required": "Il disinserimento si può ammettere solo con un PIN."
+    }
+  },
+  "selector": {
+    "control_operations": {
+      "options": {
+        "arm_away": "Inserimento totale",
+        "arm_home": "Inserimento parziale",
+        "disarm": "Disinserimento (richiede PIN)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_successful_read": {
+        "name": "Ultima lettura riuscita"
+      }
+    },
+    "event": {
+      "events": {
+        "name": "Eventi",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ac_power_lost": "Assenza rete elettrica",
+              "ac_power_restored": "Rete elettrica tornata",
+              "alarm_24h": "Allarme 24 ore",
+              "alarm_24h_restored": "Allarme 24 ore rientrato",
+              "arm_away": "Inserito totale da utente",
+              "arm_failed": "Inserimento fallito",
+              "arm_home": "Inserito parziale (stay)",
+              "burglary_alarm": "Allarme intrusione",
+              "burglary_alarm_restored": "Allarme intrusione rientrato",
+              "communication_restored": "Comunicazione ripristinata",
+              "communication_trouble": "Guasto comunicazione",
+              "disarm": "Disinserito da utente",
+              "disarm_partial": "Disinserito parziale",
+              "duress_alarm": "Coercizione",
+              "entry_exit_alarm": "Allarme ingresso/uscita",
+              "entry_exit_alarm_restored": "Allarme ingresso/uscita rientrato",
+              "fire_alarm": "Incendio",
+              "fire_alarm_restored": "Incendio rientrato",
+              "interior_alarm": "Allarme interno",
+              "interior_alarm_restored": "Allarme interno rientrato",
+              "medical_alarm": "Emergenza medica",
+              "panel_battery_low": "Batteria centrale scarica",
+              "panel_battery_restored": "Batteria centrale ricaricata",
+              "panic_alarm": "Panico",
+              "perimeter_alarm": "Allarme perimetrale",
+              "perimeter_alarm_restored": "Allarme perimetrale rientrato",
+              "periodic_test": "Test periodico",
+              "sensor_battery_low": "Batteria sensore scarica",
+              "sensor_battery_restored": "Batteria sensore sostituita",
+              "sensor_supervision_lost": "Sensore radio non risponde",
+              "sensor_supervision_restored": "Sensore radio torna a rispondere",
+              "tamper": "Manomissione (tamper)",
+              "tamper_restored": "Manomissione rientrata",
+              "unknown": "Evento sconosciuto",
+              "zone_bypass_removed": "Esclusione zona rimossa",
+              "zone_bypassed": "Zona esclusa (bypass)"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "zone_battery": {
+        "name": "{zone} batteria"
+      }
+    }
+  },
+  "exceptions": {
+    "read_only": {
+      "message": "L'integrazione Meian non ammette \"{operation}\": la centrale è in sola lettura. Non è stato inviato nulla."
+    },
+    "invalid_pin": {
+      "message": "PIN di disinserimento errato o mancante. Alla centrale non è stato inviato nulla."
+    },
+    "outcome_unknown": {
+      "message": "\"{operation}\" è stato inviato ma la centrale non l'ha confermato. Può aver avuto effetto oppure no: non verrà ritentato. Verifica lo stato dell'impianto prima di riprovare."
+    },
+    "command_rejected": {
+      "message": "La centrale ha rifiutato \"{operation}\". Lo stato dell'impianto non è cambiato."
+    },
+    "command_not_sent": {
+      "message": "\"{operation}\" non è partito: la centrale non è raggiungibile."
+    },
+    "cannot_connect": {
+      "message": "Centrale non raggiungibile: {error}"
+    },
+    "update_failed": {
+      "message": "Lettura dello stato della centrale non riuscita: {error}"
+    },
+    "unexpected_device": {
+      "message": "All'indirizzo configurato ora risponde un'altra centrale."
+    }
+  },
+  "issues": {
+    "outcome_unknown": {
+      "title": "Meian: esito di un comando sconosciuto",
+      "description": "Il comando \"{operation}\" è stato inviato alla centrale ma la conferma non è arrivata. Non è stato ritentato. Lo stato del pannello resta sconosciuto finché una nuova lettura non lo conferma. Controlla la centrale (app o tastiera)."
+    },
+    "control_disabled_by_upgrade": {
+      "title": "Meian: controllo disattivato dall'aggiornamento",
+      "description": "Da questa versione l'integrazione Meian parte in sola lettura. Inserimento e disinserimento da Home Assistant sono stati disattivati e l'eventuale PIN salvato è stato rimosso. Per riattivare il controllo apri le opzioni dell'integrazione, scegli le operazioni ammesse e imposta un PIN."
+    }
+  }
+}
